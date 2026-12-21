@@ -5,3 +5,5 @@ dist/
 secrets.h
 *.log
 .DS_Store
+*.md
+!README.md
