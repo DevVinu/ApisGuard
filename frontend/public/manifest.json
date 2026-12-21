@@ -1,0 +1,15 @@
+{
+  "name": "ApisGuard Smart Beehive",
+  "short_name": "ApisGuard",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#181a1f",
+  "theme_color": "#181a1f",
+  "icons": [
+    {
+      "src": "/src/assets/bee-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

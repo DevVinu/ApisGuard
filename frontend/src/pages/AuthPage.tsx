@@ -1,0 +1,196 @@
+// Hand-drawn Looseleaf Sign In / Register UI screen (local UI preview mode).
+import React, { useState } from 'react';
+import { Icon } from '@iconify/react';
+import beeLogo from '../assets/bee-logo.svg';
+import { InkFrame } from '../components/InkFrame';
+import type { ThemeMode } from '../hooks/useTheme';
+import type { AuthUser } from '../types/telemetry';
+
+interface AuthPageProps {
+  theme: ThemeMode;
+  onChangeTheme: (theme: ThemeMode) => void;
+  onAuthenticated: (user: AuthUser) => void;
+}
+
+export const AuthPage: React.FC<AuthPageProps> = ({
+  theme,
+  onChangeTheme,
+  onAuthenticated,
+}) => {
+  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('beekeeper@apisguard.io');
+  const [password, setPassword] = useState('demo1234');
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    if (!email.trim()) {
+      setError('Please enter your email address.');
+      return;
+    }
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+
+    const displayName =
+      mode === 'register' && name.trim()
+        ? name.trim()
+        : email.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Beekeeper Demo';
+
+    onAuthenticated({
+      id: 1,
+      name: displayName,
+      email: email.trim(),
+    });
+  };
+
+  return (
+    <div className="min-h-screen ll-desk text-[var(--ll-ink)] flex flex-col items-center justify-center p-4 transition-colors">
+      <div className="w-full max-w-md space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <img
+              src={beeLogo}
+              alt="ApisGuard Logo"
+              className="w-9 h-9 rounded-[4px] border-[1.5px] border-[var(--ll-ink)]"
+            />
+            <div>
+              <div className="font-script text-2xl font-bold leading-none">ApisGuard</div>
+              <div className="text-[11px] text-[var(--ll-ink-muted)]">
+                Smart Beehive Monitor
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onChangeTheme(theme === 'dark' ? 'light' : 'dark')}
+            className="relative isolate inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[var(--ll-slip)] text-xs font-semibold ll-btn"
+          >
+            <InkFrame seed={901} strokeWidth={1.3} className="text-[var(--ll-ink)]" />
+            <Icon icon={theme === 'dark' ? 'lucide:sun' : 'lucide:moon'} className="w-3.5 h-3.5" />
+            {theme === 'dark' ? 'Light' : 'Dark'}
+          </button>
+        </div>
+
+        <div className="relative isolate ll-paper p-5 sm:p-6 space-y-4">
+          <InkFrame seed={902} strokeWidth={1.8} doublePass className="text-[var(--ll-ink)]" />
+
+          {/* Sign In / Register Switch */}
+          <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-[var(--ll-paper-shade)] p-1 border border-[var(--ll-pencil-mark)] text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setError(null);
+              }}
+              className={`py-2 rounded-md font-semibold transition-colors ${
+                mode === 'login'
+                  ? 'bg-[var(--ll-hi)] text-[var(--ll-ink)]'
+                  : 'text-[var(--ll-ink-muted)] hover:text-[var(--ll-ink)]'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('register');
+                setError(null);
+              }}
+              className={`py-2 rounded-md font-semibold transition-colors ${
+                mode === 'register'
+                  ? 'bg-[var(--ll-hi)] text-[var(--ll-ink)]'
+                  : 'text-[var(--ll-ink-muted)] hover:text-[var(--ll-ink)]'
+              }`}
+            >
+              Register
+            </button>
+          </div>
+
+          <div className="space-y-0.5">
+            <h1 className="font-hand text-xl font-bold">
+              {mode === 'login' ? 'Welcome back, Beekeeper' : 'Create Beekeeper Account'}
+            </h1>
+            <p className="text-xs text-[var(--ll-ink-muted)]">
+              {mode === 'login'
+                ? 'Sign in to access live hive telemetry, controls, and thresholds.'
+                : 'Register your account to monitor and configure ApisGuard.'}
+            </p>
+          </div>
+
+          {error && (
+            <div className="p-2.5 rounded-lg bg-[var(--ll-sticky-pink)] border border-[var(--ll-red)] text-[var(--ll-red)] text-xs font-medium">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            {mode === 'register' && (
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[var(--ll-ink-soft)]" htmlFor="auth-name">
+                  Full Name
+                </label>
+                <input
+                  id="auth-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Nimal Perera"
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--ll-slip)] border border-[var(--ll-pencil-mark)] text-xs text-[var(--ll-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--ll-marker)]"
+                />
+              </div>
+            )}
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-[var(--ll-ink-soft)]" htmlFor="auth-email">
+                Email
+              </label>
+              <input
+                id="auth-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="beekeeper@example.com"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--ll-slip)] border border-[var(--ll-pencil-mark)] text-xs text-[var(--ll-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--ll-marker)]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label
+                className="text-xs font-semibold text-[var(--ll-ink-soft)]"
+                htmlFor="auth-password"
+              >
+                Password
+              </label>
+              <input
+                id="auth-password"
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 6 characters"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--ll-slip)] border border-[var(--ll-pencil-mark)] text-xs text-[var(--ll-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--ll-marker)]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="relative isolate w-full py-2.5 bg-[var(--ll-marker)] text-white text-xs font-bold ll-btn"
+            >
+              <InkFrame seed={905} strokeWidth={1.6} className="text-[var(--ll-ink)]" />
+              {mode === 'login' ? 'Sign In to Dashboard' : 'Create Account'}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
