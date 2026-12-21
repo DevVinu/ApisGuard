@@ -1,6 +1,8 @@
-// UI-only actuator state and local activity log simulation for Entrance Gate & Sugar Syrup Pump.
-import { useState } from 'react';
-import { INITIAL_ACTUATORS, MOCK_LOGS } from '../data/hiveDefaults';
+// Actuator state and activity log synced with Firebase Realtime Database.
+import { useEffect, useState } from 'react';
+import { limitToLast, onValue, orderByChild, push, query, ref, remove, update } from 'firebase/database';
+import { INITIAL_ACTUATORS } from '../data/hiveDefaults';
+import { db } from '../services/firebase';
 import type { ActuatorState, ControlMode, GatePosition } from '../types/actuator';
 import type { ActivityLogEntry } from '../types/telemetry';
 
@@ -10,73 +12,123 @@ const GATE_ANGLES: Record<GatePosition, number> = {
   CLOSED: 90,
 };
 
-export function useActuatorControl() {
+export function useActuatorControl(enabled = true) {
   const [actuators, setActuators] = useState<ActuatorState>(INITIAL_ACTUATORS);
-  const [logs, setLogs] = useState<ActivityLogEntry[]>(MOCK_LOGS);
+  const [logs, setLogs] = useState<ActivityLogEntry[]>([]);
   const [pendingAction, setPendingAction] = useState<string | null>(null);
 
-  const appendLog = (message: string, status: ActivityLogEntry['status'] = 'acknowledged') => {
-    setLogs((prev) => [
-      {
-        id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        timestamp: new Date().toISOString(),
-        category: 'actuator',
-        message,
-        status,
+  useEffect(() => {
+    if (!enabled) {
+      setActuators(INITIAL_ACTUATORS);
+      setLogs([]);
+      return;
+    }
+
+    const actuatorsRef = ref(db, 'actuators');
+    const unsubActuators = onValue(
+      actuatorsRef,
+      (snap) => {
+        const val = snap.val() as Partial<ActuatorState> | null;
+        if (!val) return;
+        setActuators((prev) => ({
+          entranceGate: val.entranceGate ?? prev.entranceGate,
+          syrupDispenser: val.syrupDispenser ?? prev.syrupDispenser,
+        }));
       },
-      ...prev,
-    ]);
+      (err) => {
+        console.error('Failed to read actuators from Firebase:', err);
+      }
+    );
+
+    const logsQuery = query(ref(db, 'logs'), orderByChild('timestamp'), limitToLast(100));
+    const unsubLogs = onValue(
+      logsQuery,
+      (snap) => {
+        const items: ActivityLogEntry[] = [];
+        snap.forEach((child) => {
+          const val = child.val() as Omit<ActivityLogEntry, 'id'> | null;
+          if (val && child.key) {
+            items.push({ ...val, id: child.key });
+          }
+        });
+        items.reverse();
+        setLogs(items);
+      },
+      (err) => {
+        console.error('Failed to read logs from Firebase:', err);
+      }
+    );
+
+    return () => {
+      unsubActuators();
+      unsubLogs();
+    };
+  }, [enabled]);
+
+  const appendLog = async (message: string, status: ActivityLogEntry['status'] = 'sent') => {
+    await push(ref(db, 'logs'), {
+      timestamp: new Date().toISOString(),
+      category: 'actuator',
+      message,
+      status,
+    });
   };
 
-  const simulateSync = (label: string, logMessage: string) => {
-    setPendingAction(label);
-    appendLog(`${logMessage} (UI preview)`, 'acknowledged');
-    window.setTimeout(() => {
-      setPendingAction((current) => (current === label ? null : current));
-    }, 350);
-  };
-
-  const updateGate = (position: GatePosition) => {
+  const updateGate = async (position: GatePosition) => {
     const angle = GATE_ANGLES[position];
-    setActuators((prev) => ({
-      ...prev,
-      entranceGate: { position, angle },
-    }));
-    simulateSync('gate', `Entrance gate moved to ${position} (${angle}°)`);
+    setPendingAction('gate');
+    try {
+      await update(ref(db, 'actuators/entranceGate'), {
+        position,
+        angle,
+        updatedAt: Math.floor(Date.now() / 1000),
+      });
+      await appendLog(`Entrance gate moved to ${position} (${angle}°)`, 'sent');
+    } catch (err) {
+      console.error('Failed to update entrance gate in Firebase:', err);
+    } finally {
+      setPendingAction((current) => (current === 'gate' ? null : current));
+    }
   };
 
-  const toggleSyrupAutoMode = (mode: ControlMode) => {
-    setActuators((prev) => ({
-      ...prev,
-      syrupDispenser: { ...prev.syrupDispenser, mode },
-    }));
-    simulateSync('syrup-mode', `Sugar syrup auto-feed set to ${mode}`);
+  const toggleSyrupAutoMode = async (mode: ControlMode) => {
+    setPendingAction('syrup-mode');
+    try {
+      await update(ref(db, 'actuators/syrupDispenser'), { mode });
+      await appendLog(`Sugar syrup auto-feed set to ${mode}`, 'sent');
+    } catch (err) {
+      console.error('Failed to update syrup mode in Firebase:', err);
+    } finally {
+      setPendingAction((current) => (current === 'syrup-mode' ? null : current));
+    }
   };
 
-  const dispenseSyrup = () => {
-    const durationSec = actuators.syrupDispenser.durationSec;
+  const dispenseSyrup = async () => {
+    const durationSec = actuators.syrupDispenser.durationSec || 5;
     const nowIso = new Date().toISOString();
-    setActuators((prev) => ({
-      ...prev,
-      syrupDispenser: {
-        ...prev.syrupDispenser,
+    const dispenseUntil = Date.now() + durationSec * 1000;
+    setPendingAction('syrup-dispense');
+    try {
+      await update(ref(db, 'actuators/syrupDispenser'), {
         isDispensing: true,
+        durationSec,
+        dispenseUntil,
         lastDispensedAt: nowIso,
-      },
-    }));
-
-    simulateSync('syrup-dispense', `Sugar syrup dispensed for ${durationSec}s`);
-
-    window.setTimeout(() => {
-      setActuators((prev) => ({
-        ...prev,
-        syrupDispenser: { ...prev.syrupDispenser, isDispensing: false },
-      }));
-    }, durationSec * 1000);
+      });
+      await appendLog(`Sugar syrup dispense requested for ${durationSec}s`, 'sent');
+    } catch (err) {
+      console.error('Failed to trigger syrup dispense in Firebase:', err);
+    } finally {
+      setPendingAction((current) => (current === 'syrup-dispense' ? null : current));
+    }
   };
 
-  const clearLogs = () => {
-    setLogs([]);
+  const clearLogs = async () => {
+    try {
+      await remove(ref(db, 'logs'));
+    } catch (err) {
+      console.error('Failed to clear logs in Firebase:', err);
+    }
   };
 
   return {

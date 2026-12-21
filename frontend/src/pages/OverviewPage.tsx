@@ -15,7 +15,7 @@ interface OverviewPageProps {
   alerts: HiveAlert[];
   settings: HiveSettings;
   onSaveGeofence: (next: GeofenceSettings) => Promise<void> | void;
-  onDismissAlert: (id: number) => void;
+  onDismissAlert: (id: string) => void;
 }
 
 export const OverviewPage: React.FC<OverviewPageProps> = ({

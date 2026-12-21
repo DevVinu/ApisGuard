@@ -19,7 +19,7 @@ export const HARVEST_THRESHOLD_KG = 4.2;
 export const LOAD_CELL_MAX_KG = 5.0;
 
 export const DEMO_USER: AuthUser = {
-  id: 1,
+  id: 'demo-user',
   name: 'Beekeeper Demo',
   email: 'beekeeper@apisguard.io',
 };
@@ -97,7 +97,7 @@ export const MOCK_TELEMETRY: LiveTelemetry = {
 
 export const MOCK_ALERTS: HiveAlert[] = [
   {
-    id: 1,
+    id: 'mock-alert-1',
     alertType: 'HIGH_TEMP',
     severity: 'warning',
     message: 'Upper honey super probe peaked near 35.8 °C — monitor brood ventilation.',

@@ -82,7 +82,7 @@ export type AlertType =
 export type AlertSeverity = 'info' | 'warning' | 'critical';
 
 export interface HiveAlert {
-  id: number;
+  id: string;
   alertType: AlertType;
   severity: AlertSeverity;
   message: string;
@@ -115,7 +115,7 @@ export interface HiveSettings extends GeofenceSettings {
 }
 
 export interface AuthUser {
-  id: number;
+  id: string;
   name: string;
   email: string;
 }

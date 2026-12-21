@@ -7,7 +7,7 @@ import { InkFrame } from './InkFrame';
 
 interface AlertBannerProps {
   alerts: HiveAlert[];
-  onDismiss: (id: number) => void;
+  onDismiss: (id: string) => void;
 }
 
 export const AlertBanner: React.FC<AlertBannerProps> = ({ alerts, onDismiss }) => {
@@ -15,7 +15,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({ alerts, onDismiss }) =
 
   return (
     <section className="space-y-2.5">
-      {alerts.map((alert) => {
+      {alerts.map((alert, index) => {
         const isCritical = alert.severity === 'critical';
         return (
           <div
@@ -28,7 +28,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({ alerts, onDismiss }) =
             }`}
           >
             <InkFrame
-              seed={200 + alert.id}
+              seed={200 + index}
               strokeWidth={1.6}
               className={isCritical ? 'text-[var(--ll-red)]' : 'text-[var(--ll-ink)]'}
             />
@@ -54,7 +54,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({ alerts, onDismiss }) =
               onClick={() => onDismiss(alert.id)}
               className="relative isolate inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold bg-[var(--ll-paper)] hover:bg-[var(--ll-paper-shade)] text-[var(--ll-ink)] shrink-0 ll-btn"
             >
-              <InkFrame seed={250 + alert.id} strokeWidth={1.3} className="text-[var(--ll-ink)]" />
+              <InkFrame seed={250 + index} strokeWidth={1.3} className="text-[var(--ll-ink)]" />
               <Icon icon="lucide:x" className="w-3.5 h-3.5" />
               Dismiss
             </button>

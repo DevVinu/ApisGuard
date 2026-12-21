@@ -7,7 +7,7 @@ import type { ActivityLogEntry, HiveAlert } from '../types/telemetry';
 interface LogsPageProps {
   alerts: HiveAlert[];
   logs: ActivityLogEntry[];
-  onDismissAlert: (id: number) => void;
+  onDismissAlert: (id: string) => void;
   onClearLogs: () => void;
 }
 

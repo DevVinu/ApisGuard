@@ -1,8 +1,10 @@
-// Root app component: manages UI preview session, theme, local thresholds/geofence, hooks, and 4-page routing.
-import { useState } from 'react';
+// Root app component: manages Firebase Auth session, theme, RTDB settings, hooks, and 4-page routing.
+import { useEffect, useState } from 'react';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { onValue, ref, update } from 'firebase/database';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
-import { DEFAULT_SETTINGS, DEMO_USER } from './data/hiveDefaults';
+import { DEFAULT_SETTINGS } from './data/hiveDefaults';
 import { useActuatorControl } from './hooks/useActuatorControl';
 import { useHistoricalData } from './hooks/useHistoricalData';
 import { useLiveTelemetry } from './hooks/useLiveTelemetry';
@@ -12,14 +14,58 @@ import { ChartsPage } from './pages/ChartsPage';
 import { ControlsPage } from './pages/ControlsPage';
 import { LogsPage } from './pages/LogsPage';
 import { OverviewPage } from './pages/OverviewPage';
+import { auth, db } from './services/firebase';
 import type { AuthUser, HistoryGranularity, HiveSettings } from './types/telemetry';
 
 export function App() {
   const { theme, setTheme } = useTheme();
-  const [user, setUser] = useState<AuthUser | null>(DEMO_USER);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [isAuthReady, setIsAuthReady] = useState(false);
   const [chartRange, setChartRange] = useState<HistoryGranularity>('seconds');
   const [settings, setSettings] = useState<HiveSettings>(DEFAULT_SETTINGS);
   const isAuthenticated = Boolean(user);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
+      if (fbUser) {
+        const email = fbUser.email ?? '';
+        setUser({
+          id: fbUser.uid,
+          name:
+            fbUser.displayName ||
+            email.split('@')[0]?.replace(/[._-]+/g, ' ') ||
+            'Beekeeper',
+          email,
+        });
+      } else {
+        setUser(null);
+      }
+      setIsAuthReady(true);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setSettings(DEFAULT_SETTINGS);
+      return;
+    }
+
+    const settingsRef = ref(db, 'settings');
+    const unsubscribe = onValue(
+      settingsRef,
+      (snap) => {
+        const val = snap.val() as Partial<HiveSettings> | null;
+        if (val) {
+          setSettings((prev) => ({ ...prev, ...val }));
+        }
+      },
+      (err) => {
+        console.error('Failed to read settings from Firebase:', err);
+      }
+    );
+    return () => unsubscribe();
+  }, [isAuthenticated]);
 
   const { telemetry, alerts, isBackendConnected, dismissAlert } = useLiveTelemetry(isAuthenticated);
   const {
@@ -30,13 +76,40 @@ export function App() {
     toggleSyrupAutoMode,
     dispenseSyrup,
     clearLogs,
-  } = useActuatorControl();
-  const { history, isLoading: isHistoryLoading, clearHistory } = useHistoricalData(chartRange);
+  } = useActuatorControl(isAuthenticated);
+  const { history, isLoading: isHistoryLoading, clearHistory } = useHistoricalData(
+    chartRange,
+    isAuthenticated
+  );
 
   const handleSaveSettings = async (next: Partial<HiveSettings>): Promise<boolean> => {
-    setSettings((prev) => ({ ...prev, ...next }));
-    return true;
+    try {
+      setSettings((prev) => ({ ...prev, ...next }));
+      await update(ref(db, 'settings'), next);
+      return true;
+    } catch (err) {
+      console.error('Failed to save settings to Firebase:', err);
+      return false;
+    }
   };
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+    } catch (err) {
+      console.error('Failed to sign out:', err);
+    }
+  };
+
+  if (!isAuthReady) {
+    return (
+      <div className="min-h-screen ll-desk text-[var(--ll-ink)] flex items-center justify-center p-4">
+        <div className="text-sm font-hand font-bold text-[var(--ll-ink-muted)]">
+          Connecting to ApisGuard...
+        </div>
+      </div>
+    );
+  }
 
   if (!user) {
     return (
@@ -58,7 +131,7 @@ export function App() {
           theme={theme}
           onChangeTheme={setTheme}
           user={user}
-          onLogout={() => setUser(null)}
+          onLogout={handleLogout}
           settings={settings}
           onSaveSettings={handleSaveSettings}
         />

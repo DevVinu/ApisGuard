@@ -1,15 +1,42 @@
-// Hand-drawn Looseleaf Sign In / Register UI screen (local UI preview mode).
+// Hand-drawn Looseleaf Sign In / Register screen wired to Firebase Authentication.
 import React, { useState } from 'react';
 import { Icon } from '@iconify/react';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  updateProfile,
+} from 'firebase/auth';
 import beeLogo from '../assets/bee-logo.svg';
 import { InkFrame } from '../components/InkFrame';
 import type { ThemeMode } from '../hooks/useTheme';
+import { auth } from '../services/firebase';
 import type { AuthUser } from '../types/telemetry';
 
 interface AuthPageProps {
   theme: ThemeMode;
   onChangeTheme: (theme: ThemeMode) => void;
   onAuthenticated: (user: AuthUser) => void;
+}
+
+function mapFirebaseAuthError(code?: string): string {
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Invalid email or password.';
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists.';
+    case 'auth/weak-password':
+      return 'Password must be at least 6 characters.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/operation-not-allowed':
+      return 'Email/Password sign-in is not enabled yet in Firebase Console → Authentication.';
+    case 'auth/network-request-failed':
+      return 'Network error while connecting to Firebase. Please check your connection.';
+    default:
+      return 'Authentication failed. Please try again.';
+  }
 }
 
 export const AuthPage: React.FC<AuthPageProps> = ({
@@ -19,15 +46,17 @@ export const AuthPage: React.FC<AuthPageProps> = ({
 }) => {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('beekeeper@apisguard.io');
-  const [password, setPassword] = useState('demo1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (!email.trim()) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
       setError('Please enter your email address.');
       return;
     }
@@ -36,16 +65,35 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       return;
     }
 
-    const displayName =
-      mode === 'register' && name.trim()
-        ? name.trim()
-        : email.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Beekeeper Demo';
-
-    onAuthenticated({
-      id: 1,
-      name: displayName,
-      email: email.trim(),
-    });
+    setIsSubmitting(true);
+    try {
+      if (mode === 'login') {
+        const cred = await signInWithEmailAndPassword(auth, trimmedEmail, password);
+        onAuthenticated({
+          id: cred.user.uid,
+          name:
+            cred.user.displayName ||
+            trimmedEmail.split('@')[0]?.replace(/[._-]+/g, ' ') ||
+            'Beekeeper',
+          email: cred.user.email ?? trimmedEmail,
+        });
+      } else {
+        const cred = await createUserWithEmailAndPassword(auth, trimmedEmail, password);
+        const displayName =
+          name.trim() || trimmedEmail.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Beekeeper';
+        await updateProfile(cred.user, { displayName });
+        onAuthenticated({
+          id: cred.user.uid,
+          name: displayName,
+          email: cred.user.email ?? trimmedEmail,
+        });
+      }
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      setError(mapFirebaseAuthError(code));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -183,10 +231,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({
 
             <button
               type="submit"
-              className="relative isolate w-full py-2.5 bg-[var(--ll-marker)] text-white text-xs font-bold ll-btn"
+              disabled={isSubmitting}
+              className="relative isolate w-full py-2.5 bg-[var(--ll-marker)] text-white text-xs font-bold ll-btn disabled:opacity-60"
             >
               <InkFrame seed={905} strokeWidth={1.6} className="text-[var(--ll-ink)]" />
-              {mode === 'login' ? 'Sign In to Dashboard' : 'Create Account'}
+              {isSubmitting
+                ? 'Connecting...'
+                : mode === 'login'
+                  ? 'Sign In to Dashboard'
+                  : 'Create Account'}
             </button>
           </form>
         </div>
