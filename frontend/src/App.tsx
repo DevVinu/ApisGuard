@@ -142,6 +142,7 @@ export function App() {
               path="/"
               element={
                 <OverviewPage
+                  userId={user.id}
                   telemetry={telemetry}
                   actuators={actuators}
                   alerts={alerts}
