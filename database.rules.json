@@ -1,0 +1,17 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    "telemetry": {
+      "history": {
+        ".indexOn": ["timestamp", "recordedAt"]
+      }
+    },
+    "alerts": {
+      ".indexOn": ["isResolved", "createdAt"]
+    },
+    "logs": {
+      ".indexOn": ["timestamp", "category"]
+    }
+  }
+}
