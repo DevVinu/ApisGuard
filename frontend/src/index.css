@@ -162,3 +162,64 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Customizable dashboard grid (react-grid-layout) */
+.react-grid-layout {
+  position: relative;
+  transition: height 180ms ease;
+}
+
+.react-grid-item {
+  transition: transform 180ms ease, width 180ms ease, height 180ms ease;
+}
+
+.react-grid-item.react-draggable-dragging,
+.react-grid-item.resizing {
+  transition: none;
+  z-index: 40;
+}
+
+.react-grid-item.react-grid-placeholder {
+  background: var(--ll-hi-select);
+  border: 2px dashed var(--ll-marker);
+  border-radius: 10px;
+  opacity: 0.7;
+  z-index: 5;
+}
+
+.react-grid-item > .react-resizable-handle {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  bottom: 2px;
+  right: 2px;
+  cursor: se-resize;
+  z-index: 35;
+}
+
+.react-grid-item > .react-resizable-handle::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 9px;
+  height: 9px;
+  border-right: 2.5px solid var(--ll-marker);
+  border-bottom: 2.5px solid var(--ll-marker);
+  border-radius: 1px;
+}
+
+/* Let WidgetShell own the outer shape, border, and tone cleanly */
+.ag-widget-content > .ll-card,
+.ag-widget-content > .ll-paper,
+.ag-widget-content > .ll-slip {
+  background: transparent;
+  box-shadow: none;
+  height: 100%;
+}
+
+.ag-widget-content > .ll-card > svg[data-ink="frame"],
+.ag-widget-content > .ll-paper > svg[data-ink="frame"],
+.ag-widget-content > .ll-slip > svg[data-ink="frame"] {
+  display: none;
+}
