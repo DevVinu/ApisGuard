@@ -1,17 +1,84 @@
 {
   "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null",
-    "telemetry": {
-      "history": {
-        ".indexOn": ["timestamp", "recordedAt"]
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        "dashboardLayout": {
+          ".validate": "newData.hasChildren(['layouts', 'styles'])"
+        },
+        "hivesMeta": {
+          "$hiveId": {
+            ".validate": "newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 40"
+          }
+        },
+        "hives": {
+          "$hiveId": {
+            "telemetry": {
+              "history": {
+                ".indexOn": ["timestamp", "recordedAt"]
+              }
+            },
+            "alerts": {
+              ".indexOn": ["isResolved", "createdAt"]
+            },
+            "logs": {
+              ".indexOn": ["timestamp", "category"]
+            },
+            "settings": {
+              "minTempThreshold": {
+                ".validate": "newData.isNumber() && newData.val() >= -20 && newData.val() <= 60"
+              },
+              "maxTempThreshold": {
+                ".validate": "newData.isNumber() && newData.val() >= -20 && newData.val() <= 80"
+              },
+              "minHumidityThreshold": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+              },
+              "maxHumidityThreshold": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+              },
+              "geofenceRadiusMeters": {
+                ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 10000"
+              },
+              "geofenceMode": {
+                ".validate": "newData.val() == 'circle' || newData.val() == 'polygon'"
+              },
+              "lowBatteryPct": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 90"
+              }
+            },
+            "actuators": {
+              "entranceGate": {
+                "position": {
+                  ".validate": "newData.val() == 'OPEN' || newData.val() == 'GUARD_MODE' || newData.val() == 'CLOSED'"
+                },
+                "angle": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 180"
+                }
+              },
+              "syrupDispenser": {
+                "mode": {
+                  ".validate": "newData.val() == 'AUTO' || newData.val() == 'MANUAL'"
+                },
+                "durationSec": {
+                  ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30"
+                }
+              },
+              "mistSprayer": {
+                "mode": {
+                  ".validate": "newData.val() == 'AUTO' || newData.val() == 'MANUAL'"
+                },
+                "durationSec": {
+                  ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 15"
+                }
+              }
+            }
+          }
+        }
       }
-    },
-    "alerts": {
-      ".indexOn": ["isResolved", "createdAt"]
-    },
-    "logs": {
-      ".indexOn": ["timestamp", "category"]
     }
   }
 }

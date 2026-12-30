@@ -1,6 +1,6 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getDatabase } from 'firebase/database';
+import { initializeApp, type FirebaseApp } from 'firebase/app';
+import { getAuth, type Auth } from 'firebase/auth';
+import { getDatabase, type Database } from 'firebase/database';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -12,14 +12,20 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-export const isFirebaseConfigured = Boolean(
-  firebaseConfig.apiKey &&
-    firebaseConfig.authDomain &&
-    firebaseConfig.databaseURL &&
-    firebaseConfig.projectId &&
-    firebaseConfig.appId
-);
+export const MISSING_FIREBASE_KEYS: string[] = (
+  [
+    ['VITE_FIREBASE_API_KEY', firebaseConfig.apiKey],
+    ['VITE_FIREBASE_AUTH_DOMAIN', firebaseConfig.authDomain],
+    ['VITE_FIREBASE_DATABASE_URL', firebaseConfig.databaseURL],
+    ['VITE_FIREBASE_PROJECT_ID', firebaseConfig.projectId],
+    ['VITE_FIREBASE_APP_ID', firebaseConfig.appId],
+  ] as const
+)
+  .filter(([, value]) => !value || String(value).trim() === '')
+  .map(([key]) => key);
 
-export const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const db = getDatabase(app);
+export const isFirebaseConfigured = MISSING_FIREBASE_KEYS.length === 0;
+
+export const app: FirebaseApp | null = isFirebaseConfigured ? initializeApp(firebaseConfig) : null;
+export const auth: Auth = (app ? getAuth(app) : null) as Auth;
+export const db: Database = (app ? getDatabase(app) : null) as Database;

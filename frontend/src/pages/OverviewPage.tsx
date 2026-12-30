@@ -15,11 +15,13 @@ import { WidgetShell } from '../components/WidgetShell';
 import { useDashboardLayout } from '../hooks/useDashboardLayout';
 import type { ActuatorState } from '../types/actuator';
 import { OVERVIEW_WIDGETS, type OverviewWidgetId } from '../types/layout';
-import type { GeofenceSettings, HiveAlert, HiveSettings, LiveTelemetry } from '../types/telemetry';
+import type { GeofenceSettings, HiveAlert, HiveSettings, LatLngPoint, LiveTelemetry } from '../types/telemetry';
 
 interface OverviewPageProps {
   userId: string;
+  hiveName: string;
   telemetry: LiveTelemetry | null;
+  gpsTrail: LatLngPoint[];
   actuators: ActuatorState;
   alerts: HiveAlert[];
   settings: HiveSettings;
@@ -29,7 +31,9 @@ interface OverviewPageProps {
 
 export const OverviewPage: React.FC<OverviewPageProps> = ({
   userId,
+  hiveName,
   telemetry,
+  gpsTrail,
   actuators,
   alerts,
   settings,
@@ -74,6 +78,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             homeLat={settings.homeLatitude}
             homeLng={settings.homeLongitude}
             geofenceRadiusMeters={settings.geofenceRadiusMeters}
+            geofenceMode={settings.geofenceMode}
+            geofencePolygon={settings.geofencePolygon}
+            gpsTrail={gpsTrail}
+            hiveName={hiveName}
             satellites={telemetry.location.satellites}
             altitudeMeters={telemetry.location.altitudeMeters}
             onSaveGeofence={onSaveGeofence}

@@ -7,3 +7,4 @@ secrets.h
 .DS_Store
 *.md
 !README.md
+!docs/*.md

@@ -1,6 +1,6 @@
 # ApisGuard — Complete Hardware, Components, Tronic.lk Prices & Board Layout
 
-Master hardware reference for **ApisGuard**, including all sensors, actuators, **LoRa offline fallback**, **ESP32-CAM + microSD AI (YOLO) insect detection**, **Mist Pump deterrent**, **4× 3.3V battery pack**, verified **Tronic.lk (Sri Lanka) prices**, zero-conflict GPIO pinouts, and the compact **`7 × 9 cm` prototype board layout**.
+Master hardware reference for **ApisGuard**, including all sensors, actuators, **LoRa offline fallback**, **ESP32-CAM + microSD AI (YOLO) insect detection**, **Mist Pump deterrent**, **4× 3.3V battery pack**, verified **Tronic.lk (Sri Lanka) prices**, zero-conflict GPIO pinouts, and the **`PY 8×12 cm` (`43 × 29` holes, `2.54 mm` pitch) prototype board layout**.
 
 ---
 
@@ -166,53 +166,77 @@ flowchart TB
 
 ---
 
-## 6. Compact Prototype Board Layout (`7 × 9 cm` Perfboard)
+## 6. Prototype Board Layout (`PY 8×12 cm` / `R01–R43 × A–C2` Silkscreen)
 
-Because external hive sensors (`DHT22`, `3x DS18B20`, `2x IR`, `Load Cell`) and actuators (`Servo`, `Syrup Pump`, `Mist Pump`, `ESP32-CAM`) are mounted **outside** the control box on wires, **group all external `3.3V` sensor wires into one tight 6-pin strip (`H1`)** and all `5V` actuator exits into one tight bank (`H2`). This keeps the board compact (`7 × 9 cm` or `8 × 10 cm` double-sided FR4) while keeping high-current relay noise away from the load cell and LoRa radio.
+Your green **`PY-8*12CM 2.54MM`** double-sided perfboard labels:
+- **Rows `01` → `43`** down the long edge (portrait orientation)
+- **Columns `A` → `Z`, then `A2`, `B2`, `C2`** across the short edge (`29` columns total; `A2/B2/C2` refer to the repeated `A, B, C` columns past `Z`).
+
+> **Damaged Area Keep-Out (from board photo):** Avoid soldering headers, power rails, or sensitive signal traces directly over the two dark charred spots around **`R20–21 (Col R–T)`** and **`R26–27 (Col L–P)`**. Check adjacent pads with a multimeter for shorts before powering on.
+
+> **Relay Fit Note:** A standard `50 × 38 mm` (`20 × 15` holes) **2-Channel 5V Relay Module** should be mounted **off-board** on standoffs via **`J2`** (`5V · GND · D23 · D15`) to keep high-current switching noise away from the load cell and LoRa radio.
+
+### Actual Built Silkscreen Hole Map (Matches Your Soldered Board)
+
+Orientation matches your **built board photo** (`R43` at **top** → `R01` at **bottom**, `Col A` on **left** → `Z/A2/B2/C2` on **right**):
 
 ```text
-+-------------------------------------------------------------------+
-| [ H1: ALL 3.3V SENSORS (6-pin) ]   [J6: LOAD CELL]  [ANT]         |
-|  3V3  D4  D19  D32  D33  GND        E+ E- A- A+      |            |
-|       |   | +4.7k to 3V3             |           +---+---+        |
-|-------+---+--------------------------+-----------| LoRa  |        |
-| =================  3.3V RAIL (Thin)  =========== | Ra-02 |        |
-|                                                  | (3.3V)|        |
-|  +----------------------+   +--------+  +------+ +-------+        |
-|  |                      |   |MPU6050 |  |HX711 |  +------+        |
-|  | DOIT ESP32 DEVKIT V1 |   | (Flat) |  |D25/26|  |NEO-6M|        |
-|<=|  (2x Female Headers) |   |D21/D22 |  +------+  | GPS  |        |
-|USB                      |   +--------+            |Ant UP|        |
-|  +----------------------+                         +------+        |
-|                                                                   |
-| ================  COMMON GND RAIL (Thick)  ====================== |
-| ================   5.00V RAIL (Thick)      ====================== |
-|                                                                   |
-| [J1:BAT]->[INA219]->[BUCK 5.00V]-[Cap]   [2-Ch 5V Relay (D23/15)] |
-|  +  GND    VIN+/-     IN -> OUT   1mF    +----+-----+-----+-----+ |
-|                                          [J7:SRV][J8:SYR][J9:MST] |
-|  [J10: ESP32-CAM 5V/GND/VP] (side edge)  (5V D27)(5V-SW) (5V-SW)  |
-+-------------------------------------------------------------------+
+     A      I     M    P           A2 C2
+R43  +-----------------------------------+
+     | +--------+ |                     |  R35–R43: NEO-6M GPS (A–J)
+     | | NEO-6M | | <-- L-shaped hdrs   |           + headers (L–Q)
+     | |  GPS   | |     (LoRa / future) |
+R33  | +-+----+ + +--------+            |  R33–R34: GPS 4-pin hdr
+     |                                  |
+R29  |                           [3-pin]|  R26–R29: External 3-pin hdr
+R27  |            [XX BURNT XX]  (2×10k)|  (R26–27 L–P: KEEP-OUT!)
+     |                                  |  2× 10kΩ parallel (~5kΩ) pull-up
+R21  |                 [XX BURNT XX]    |  (R20–21 R–T: KEEP-OUT!)
+R19  |                           [4-pin]|  R17–R20: External 4-pin hdr
+     |                                  |
+R18  | +--------+ +---+ +-------------+ |  R09–R18: INA219 (A–I)
+     | | INA219 | |hdr| |    ESP32    | |  R01–R17: ESP32 DevKit V1
+     | | (I2C)  | +---+ |  (30-pin)   | |           (P–C2, USB-C DOWN)
+R09  | +--------+       |             | |
+R08  | [Spare Hdrs]     |             | |  R02–R08: HX711 / MPU-6050 area
+R01  |            [J1]  +-------------+ |  R01: White 2-pin JST (J1)
+     +---------------------[USB-C]------+
 ```
+
+### Actual Placement Summary (from Photo)
+
+| Component | Position on Board | Notes |
+| :--- | :---: | :--- |
+| **`NEO-6M` GPS** | Top-left (`R35–R43, Col A–J`) | Antenna facing up; 4-pin header at `R33–R34` |
+| **Spare / Expansion Headers** | Top-center (`R32–R41, Col L–Q`) | L-shaped female header bank (LoRa / future modules) |
+| **External 3-pin Header** | Right edge (`R26–R29, Col B2–C2`) | Near `2× 10 kΩ` parallel (`~5.0 kΩ`) DS18B20 pull-up |
+| **External 4-pin Header** | Right edge (`R17–R20, Col B2–C2`) | Off-board jumper-wire sensor exit (`DHT22` / `IR`) |
+| **Damaged Keep-Out #1** | Mid-left (`R26–27, Col L–P`) | Left unused — clean! |
+| **Damaged Keep-Out #2** | Mid-right (`R20–21, Col R–T`) | Left unused — clean! |
+| **`INA219` Battery Sensor** | Mid-left (`R09–R18, Col A–I`) | Header right beside it (`Col J–K`) |
+| **Spare Sensor Headers** | Bottom-left (`R02–R08, Col B–I`) | Ready for `HX711` / `MPU-6050` |
+| **`J1` White 2-pin JST** | Bottom-center (`R01–R02, Col N–O`) | Battery / power input connector |
+| **Main `ESP32 DevKit V1`** | Bottom-right (`R01–R17, Col P–C2`) | Vertical, **USB-C pointing DOWN** past `R01` |
 
 ### Compact Connector Reference
 | Bank | Pins | Goes To (Outside Control Box) |
 | :---: | :--- | :--- |
-| **`H1` (6-pin)** | `3.3V · D4 · D19 · D32 · D33 · GND` | Shared exit for `DHT22`, `3x DS18B20` (with vertical `4.7 kΩ` on `D19–3.3V`), and `2x IR` |
+| **`H1` (6-pin)** | `3.3V · D4 · D19 · D32 · D33 · GND` | Shared exit for `DHT22`, `3x DS18B20` (with `4.7 kΩ` on `D19–3.3V`), and `2x IR` |
 | **`J6` (4-pin)** | `E+ · E- · A- · A+` | `5 kg Load Cell` (twisted wires, kept short right above `HX711`) |
 | **`J1` (2-pin)** | `+VBAT · GND` | `4× 3.3V` battery pack + inline power switch |
+| **`J2` (4-pin)** | `5V · GND · D23 · D15` | Off-board `2-Ch 5V Relay Module` (`CH1` Syrup Pump, `CH2` Mist Pump) |
 | **`J7` (3-pin)** | `5V · D27 · GND` | Entrance Gate Servo (`MG996`) |
-| **`J8` (2-pin)** | `5V-SW · GND` | Syrup Pump (`CH1`, `D23`) |
-| **`J9` (2-pin)** | `5V-SW · GND` | Mist Pump / Ultrasonic Atomizer (`CH2`, `D15`) |
 | **`J10` (3-pin)** | `5V · VP(36) · GND` | `ESP32-CAM` power + optional insect-alert trigger line |
+
+*(Syrup Pump `J8` and Mist Pump `J9` screw straight into the off-board Relay `COM`/`NO` terminals!)*
 
 ---
 
 ## 7. Soldering Order & Bench-Test Checklist
 
 ### Safe Build Sequence
-1. **Dry-fit everything** on the `7 × 9 cm` perfboard without solder first.
-2. **Solder female headers** for ESP32, `MPU6050`, `INA219`, `HX711`, `NEO-6M`, `LoRa Ra-02`, and compact perimeter connectors (`H1`, `J6`, `J1`, `J7`–`J10`).
+1. **Dry-fit everything** on the **`43 × 29` hole** perfboard without solder first.
+2. **Solder female headers** for ESP32, `MPU6050`, `INA219`, `HX711`, `NEO-6M`, `LoRa Ra-02`, and compact perimeter connectors (`H1`, `J6`, `J1`, `J2`, `J7`, `J10`).
 3. **Lay the 3 back-side copper rails**: `20 AWG` thick wire for `GND` & `5.00V`; `22–24 AWG` for `3.3V`.
 4. **Test Power Stage FIRST (no ESP32 plugged in!)**:
    - Wire `J1` → `INA219` (`VIN+`/`VIN-`) → `LM2596S` → `1000 µF` Cap → `5.00V` & `GND` rails.

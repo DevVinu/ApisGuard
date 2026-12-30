@@ -28,6 +28,21 @@ export const SyrupControl: React.FC<SyrupControlProps> = ({
           <span className="font-hand text-base font-bold text-[var(--ll-ink)]">
             Sugar Syrup Dispenser
           </span>
+          {syrup.ackStatus === 'pending' && (
+            <span className="px-1.5 py-0.5 rounded bg-[var(--ll-sticky-yellow)] text-[10px] font-bold text-[var(--ll-ink)]">
+              Pending
+            </span>
+          )}
+          {syrup.ackStatus === 'acknowledged' && (
+            <span className="px-1.5 py-0.5 rounded bg-[var(--ll-sticky-green)] text-[10px] font-bold text-[var(--ll-green)]">
+              Ack
+            </span>
+          )}
+          {syrup.ackStatus === 'failed' && (
+            <span className="px-1.5 py-0.5 rounded bg-[var(--ll-sticky-pink)] text-[10px] font-bold text-[var(--ll-red)]">
+              Timeout
+            </span>
+          )}
         </div>
 
         <button

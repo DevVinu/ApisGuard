@@ -6,8 +6,13 @@ import type {
   HistoryGranularity,
   HiveAlert,
   HiveSettings,
+  HiveSummary,
   LiveTelemetry,
 } from '../types/telemetry';
+
+export const DEFAULT_HIVE_ID = 'hive-01';
+export const DEFAULT_HIVES: HiveSummary[] = [{ id: DEFAULT_HIVE_ID, name: 'Hive 01' }];
+export const STALE_TELEMETRY_THRESHOLD_SEC = 60;
 
 export const HOME_COORDINATES = {
   latitude: 6.927079,
@@ -28,6 +33,8 @@ export const DEFAULT_SETTINGS: HiveSettings = {
   homeLatitude: HOME_COORDINATES.latitude,
   homeLongitude: HOME_COORDINATES.longitude,
   geofenceRadiusMeters: HOME_COORDINATES.geofenceRadiusMeters,
+  geofenceMode: 'circle',
+  geofencePolygon: [],
   maxTempThreshold: 36.0,
   minTempThreshold: 30.0,
   minHumidityThreshold: 45.0,
@@ -49,12 +56,22 @@ export const INITIAL_ACTUATORS: ActuatorState = {
   entranceGate: {
     position: 'OPEN',
     angle: 0,
+    ackStatus: 'idle',
   },
   syrupDispenser: {
     isDispensing: false,
     mode: 'AUTO',
     durationSec: 5,
     lastDispensedAt: new Date(Date.now() - 42 * 60 * 1000).toISOString(),
+    ackStatus: 'idle',
+  },
+  mistSprayer: {
+    isSpraying: false,
+    mode: 'AUTO',
+    durationSec: 3,
+    cooldownSec: 30,
+    lastSprayedAt: null,
+    ackStatus: 'idle',
   },
 };
 

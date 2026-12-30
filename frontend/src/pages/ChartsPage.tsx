@@ -2,6 +2,7 @@
 import React from 'react';
 import { AnalyticsCharts } from '../components/AnalyticsCharts';
 import { InkFrame } from '../components/InkFrame';
+import { RANGE_BADGE_LABELS } from '../hooks/useHistoricalData';
 import type { HistoricalPoint, HistoryGranularity, HiveSettings, ThermalProbes } from '../types/telemetry';
 
 interface ChartsPageProps {
@@ -43,7 +44,7 @@ export const ChartsPage: React.FC<ChartsPageProps> = ({
         </h1>
         <span className="relative isolate px-3 py-1 bg-[var(--ll-sticky-yellow)] text-xs font-semibold text-[var(--ll-ink)]">
           <InkFrame seed={401} strokeWidth={1.3} className="text-[var(--ll-ink)]" />
-          Last 24 Hours
+          {RANGE_BADGE_LABELS[range]}
         </span>
       </div>
 

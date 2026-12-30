@@ -10,7 +10,7 @@ All project documentation has been consolidated into **2 master guides**:
 
 | Document | Description |
 | :--- | :--- |
-| **[Hardware, Components, Tronic.lk Prices & Board Layout](./docs/HARDWARE_AND_COMPONENTS.md)** | Complete BOM with verified **Tronic.lk (LKR)** prices, `4× 3.3V` battery notes, **LoRa `Ra-02`**, **ESP32-CAM (`OV3660`) + 32 GB SD**, **Mist Pump/Atomizer**, zero-conflict GPIO pinouts, compact **`7 × 9 cm` perfboard layout**, soldering order, and bench-test checklist. |
+| **[Hardware, Components, Tronic.lk Prices & Board Layout](./docs/HARDWARE_AND_COMPONENTS.md)** | Complete BOM with verified **Tronic.lk (LKR)** prices, `4× 3.3V` battery notes, **LoRa `Ra-02`**, **ESP32-CAM (`OV3660`) + 32 GB SD**, **Mist Pump/Atomizer**, zero-conflict GPIO pinouts, **`PY 8×12 cm` (`43 × 29` hole, `2.54 mm` pitch) perfboard layout**, soldering order, and bench-test checklist. |
 | **[System Architecture, Firebase & Project Guide](./docs/SYSTEM_GUIDE.md)** | Project overview, Wi-Fi / LoRa / AI (YOLO) architecture diagram, Firebase Auth & RTDB setup/schema, thresholds, repository structure, firmware libraries, and deployment roadmap. |
 
 ---

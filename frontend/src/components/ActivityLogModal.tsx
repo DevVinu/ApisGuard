@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Icon } from '@iconify/react';
 import type { ActivityLogEntry } from '../types/telemetry';
 import { formatTimeShort } from '../utils/formatters';
+import { ConfirmDialog } from './ConfirmDialog';
 import { InkFrame } from './InkFrame';
 
 interface ActivityLogModalProps {
@@ -14,6 +15,7 @@ type CategoryFilter = 'all' | 'actuator' | 'alert' | 'system';
 
 export const ActivityLogModal: React.FC<ActivityLogModalProps> = ({ logs, onClearLogs }) => {
   const [filter, setFilter] = useState<CategoryFilter>('all');
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const filteredLogs = filter === 'all' ? logs : logs.filter((item) => item.category === filter);
 
   return (
@@ -46,7 +48,7 @@ export const ActivityLogModal: React.FC<ActivityLogModalProps> = ({ logs, onClea
 
           <button
             type="button"
-            onClick={onClearLogs}
+            onClick={() => setConfirmClearOpen(true)}
             disabled={logs.length === 0}
             title="Clear all log messages"
             className="relative isolate inline-flex items-center gap-1 px-2.5 py-1.5 bg-[var(--ll-sticky-pink)] text-[var(--ll-red)] text-xs font-semibold ll-btn disabled:opacity-40"
@@ -98,6 +100,18 @@ export const ActivityLogModal: React.FC<ActivityLogModalProps> = ({ logs, onClea
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="Clear All Activity Logs?"
+        description="This permanently deletes all incident and actuator log entries for this hive from Firebase."
+        confirmLabel="Clear Logs"
+        onCancel={() => setConfirmClearOpen(false)}
+        onConfirm={() => {
+          setConfirmClearOpen(false);
+          onClearLogs();
+        }}
+      />
     </section>
   );
 };

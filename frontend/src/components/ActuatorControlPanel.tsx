@@ -1,9 +1,10 @@
-// Wrapper card grouping the Entrance Gate Servo and Sugar Syrup Dispenser controls.
+// Wrapper card grouping Entrance Gate Servo, Sugar Syrup Dispenser, and Mist Sprayer Deterrent controls.
 import React from 'react';
 import { Icon } from '@iconify/react';
 import type { ActuatorState, ControlMode, GatePosition } from '../types/actuator';
 import { GateButtons } from './GateButtons';
 import { InkFrame } from './InkFrame';
+import { MistSprayerControl } from './MistSprayerControl';
 import { SyrupControl } from './SyrupControl';
 
 interface ActuatorControlPanelProps {
@@ -13,6 +14,8 @@ interface ActuatorControlPanelProps {
   onUpdateGate: (position: GatePosition) => void;
   onToggleSyrupMode: (mode: ControlMode) => void;
   onDispenseSyrup: () => void;
+  onToggleMistMode: (mode: ControlMode) => void;
+  onTriggerMist: () => void;
 }
 
 export const ActuatorControlPanel: React.FC<ActuatorControlPanelProps> = ({
@@ -22,6 +25,8 @@ export const ActuatorControlPanel: React.FC<ActuatorControlPanelProps> = ({
   onUpdateGate,
   onToggleSyrupMode,
   onDispenseSyrup,
+  onToggleMistMode,
+  onTriggerMist,
 }) => {
   return (
     <div className="relative isolate ll-paper p-4 space-y-3.5 transition-colors">
@@ -47,6 +52,12 @@ export const ActuatorControlPanel: React.FC<ActuatorControlPanelProps> = ({
         rapidWeightLossKg={rapidWeightLossKg}
         onToggleMode={onToggleSyrupMode}
         onDispense={onDispenseSyrup}
+      />
+
+      <MistSprayerControl
+        mist={actuators.mistSprayer}
+        onToggleMode={onToggleMistMode}
+        onTriggerSpray={onTriggerMist}
       />
     </div>
   );

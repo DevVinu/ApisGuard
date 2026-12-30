@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Icon } from '@iconify/react';
 import type { HistoricalPoint, HistoryGranularity, HiveSettings, ThermalProbes } from '../types/telemetry';
+import { ConfirmDialog } from './ConfirmDialog';
 import { ClimateLineChart } from './ClimateLineChart';
 import { HiveHeatMap2D } from './HiveHeatMap2D';
 import { InkFrame } from './InkFrame';
@@ -43,6 +44,7 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
   onClearHistory,
 }) => {
   const [activeTab, setActiveTab] = useState<ChartTab>('temp-humidity');
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   const handleExportReport = () => {
     if (history.length === 0) return;
@@ -134,7 +136,7 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
 
           <button
             type="button"
-            onClick={onClearHistory}
+            onClick={() => setConfirmClearOpen(true)}
             disabled={history.length === 0}
             title="Clear chart history"
             className="relative isolate inline-flex items-center gap-1 px-2.5 py-1.5 bg-[var(--ll-sticky-pink)] text-[var(--ll-red)] text-xs font-semibold ll-btn disabled:opacity-40"
@@ -168,7 +170,7 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
             ))}
           </select>
           <span className="text-[11px] text-[var(--ll-ink-muted)]">
-            (Latest {history.length}/20 readings)
+            ({history.length} data point{history.length === 1 ? '' : 's'})
           </span>
         </div>
 
@@ -209,6 +211,18 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
       ) : (
         <WeightAreaChart data={history} theme={theme} />
       )}
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="Clear Chart History?"
+        description="This permanently deletes all recorded telemetry history for this hive from Firebase."
+        confirmLabel="Clear Data"
+        onCancel={() => setConfirmClearOpen(false)}
+        onConfirm={() => {
+          setConfirmClearOpen(false);
+          onClearHistory();
+        }}
+      />
     </section>
   );
 };

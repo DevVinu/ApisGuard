@@ -90,10 +90,19 @@ export interface HiveAlert {
   createdAt: string;
 }
 
+export interface LatLngPoint {
+  lat: number;
+  lng: number;
+}
+
+export type GeofenceMode = 'circle' | 'polygon';
+
 export interface GeofenceSettings {
   homeLatitude: number;
   homeLongitude: number;
   geofenceRadiusMeters: number;
+  geofenceMode?: GeofenceMode;
+  geofencePolygon?: LatLngPoint[];
 }
 
 export interface HiveSettings extends GeofenceSettings {
@@ -125,5 +134,16 @@ export interface ActivityLogEntry {
   timestamp: string;
   category: 'alert' | 'actuator' | 'system';
   message: string;
-  status?: 'sent' | 'acknowledged' | 'failed';
+  status?: 'pending' | 'sent' | 'acknowledged' | 'failed';
+}
+
+export interface HiveSummary {
+  id: string;
+  name: string;
+}
+
+export interface AppToast {
+  id: string;
+  type: 'error' | 'success' | 'info' | 'warning';
+  message: string;
 }

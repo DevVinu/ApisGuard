@@ -1,4 +1,4 @@
-// Controls page (/controls): remote controls for Entrance Gate servo and Type 3 sugar syrup pump.
+// Controls page (/controls): remote controls for Entrance Gate servo, Sugar Syrup pump, and Mist Sprayer.
 import React from 'react';
 import { ActuatorControlPanel } from '../components/ActuatorControlPanel';
 import type { ActuatorState, ControlMode, GatePosition } from '../types/actuator';
@@ -10,6 +10,8 @@ interface ControlsPageProps {
   onUpdateGate: (position: GatePosition) => void;
   onToggleSyrupMode: (mode: ControlMode) => void;
   onDispenseSyrup: () => void;
+  onToggleMistMode: (mode: ControlMode) => void;
+  onTriggerMist: () => void;
 }
 
 export const ControlsPage: React.FC<ControlsPageProps> = ({
@@ -19,6 +21,8 @@ export const ControlsPage: React.FC<ControlsPageProps> = ({
   onUpdateGate,
   onToggleSyrupMode,
   onDispenseSyrup,
+  onToggleMistMode,
+  onTriggerMist,
 }) => {
   return (
     <div className="space-y-4">
@@ -36,6 +40,8 @@ export const ControlsPage: React.FC<ControlsPageProps> = ({
         onUpdateGate={onUpdateGate}
         onToggleSyrupMode={onToggleSyrupMode}
         onDispenseSyrup={onDispenseSyrup}
+        onToggleMistMode={onToggleMistMode}
+        onTriggerMist={onTriggerMist}
       />
     </div>
   );
